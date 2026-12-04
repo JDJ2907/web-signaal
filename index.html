@@ -126,13 +126,13 @@
     <div class="hero">
       <h1><span class="glitch" data-t="SIGNAAL 3401">SIGNAAL 3401</span></h1>
       <p class="sub alleen-voor">Boven IJsselstein is een onbekend signaal opgevangen. De bron is onbekend. De boodschap is onvolledig. Het signaal wordt sterker.</p>
-      <div class="klok" id="klok" role="timer" aria-label="Aftelklok">
+      <div class="klok" id="klok" role="img" aria-label="Een klok met onleesbare tijdwaarden">
         <div><b id="k-d">00</b><span>dagen</span></div>
         <div><b id="k-u">00</b><span>uren</span></div>
         <div><b id="k-m">00</b><span>minuten</span></div>
         <div><b id="k-s">00</b><span>seconden</span></div>
       </div>
-      <p class="klok-label alleen-voor">Tot de aankomst</p>
+      <p class="klok-label alleen-voor">Tijdsignaal onleesbaar</p>
     </div>
 
     <section id="ontknoping" aria-labelledby="ont-titel" tabindex="-1">
@@ -320,18 +320,22 @@ function bouwBerichten(){
 }
 
 /* ---------- Aftelklok ---------- */
-let afgelopen = false, laatsteMinuut = -1;
+let afgelopen = false, teller = 0;
+const willekeurig = max => Math.floor(Math.random() * max);
+
 function tick(){
   const rest = Math.max(0, Date.parse(CONFIG.optocht) - nu());
-  const s = Math.floor(rest / 1000);
-  const d = Math.floor(s / 86400), u = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
-  $('#k-d').textContent = pad(d); $('#k-u').textContent = pad(u);
-  $('#k-m').textContent = pad(m); $('#k-s').textContent = pad(sec);
-  const minuutSleutel = Math.floor(s / 60);
-  if (minuutSleutel !== laatsteMinuut){
-    laatsteMinuut = minuutSleutel;
-    $('#klok').setAttribute('aria-label', `Nog ${d} dagen, ${u} uur en ${m} minuten tot de aankomst`);
+
+  // De getallen zijn willekeurig. Pas bij de ontknoping staat de klok op nul.
+  if (rest === 0){
+    ['d', 'u', 'm', 's'].forEach(k => $('#k-' + k).textContent = '00');
+  } else if (!reduce || teller++ % 4 === 0){   // bij verminderde beweging: elke 4 seconden
+    $('#k-d').textContent = pad(willekeurig(100));
+    $('#k-u').textContent = pad(willekeurig(24));
+    $('#k-m').textContent = pad(willekeurig(60));
+    $('#k-s').textContent = pad(willekeurig(60));
   }
+
   const nieuw = CONFIG.weken.filter(w => nu() >= Date.parse(w.start)).length;
   if (nieuw !== ontgrendeld){
     ontgrendeld = nieuw; bouwBerichten();
